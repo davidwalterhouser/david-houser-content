@@ -1,7 +1,4 @@
 export async function generateViralIdeas() {
-  const key = import.meta.env.VITE_ANTHROPIC_API_KEY
-  if (!key || key === 'your-api-key-here') throw new Error('NO_KEY')
-
   const prompt = `You are a viral content strategist for David Houser — 2× world record archer, founder of Beast Broadheads, competitive bowhunter and personal brand builder. His audience is hunters, bow hunters, and high-performance athletes.
 
 Generate 10 viral content ideas across Instagram Reels, TikTok, and YouTube that would perform well RIGHT NOW based on current platform trends (short-form storytelling, authenticity, how-to, controversy, behind-the-scenes). Tailor every idea to David's specific niche and brand.
@@ -19,14 +16,9 @@ Return a JSON array of exactly 10 objects with this structure:
 
 Return ONLY the JSON array, no other text.`
 
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const res = await fetch('/api/ai', {
     method: 'POST',
-    headers: {
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       model: 'claude-haiku-4-5-20251001',
       max_tokens: 2000,

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import LoginGate from './components/auth/LoginGate.jsx'
 import Sidebar from './components/layout/Sidebar.jsx'
 import WeeklyDashboard from './components/dashboard/WeeklyDashboard.jsx'
 import ContentPipeline from './components/pipeline/ContentPipeline.jsx'
@@ -14,6 +15,7 @@ export default function App() {
   const [activeView, setActiveView] = useState('dashboard')
 
   return (
+    <LoginGate>
     <div className="flex h-screen overflow-hidden bg-tac-900">
       <Sidebar activeView={activeView} onSelect={setActiveView} />
       <main className="flex-1 overflow-y-auto scrollbar-thin">
@@ -29,5 +31,6 @@ export default function App() {
         </ErrorBoundary>
       </main>
     </div>
+    </LoginGate>
   )
 }

@@ -1,7 +1,4 @@
 export async function generateScript({ post, roughNotes }) {
-  const key = import.meta.env.VITE_ANTHROPIC_API_KEY
-  if (!key || key === 'your-api-key-here') throw new Error('NO_KEY')
-
   const prompt = `You are writing a teleprompter script for David Houser — 2× world record archer, founder of Beast Broadheads, competitive bowhunter and personal brand builder. His tone is authentic, confident, high-performance, and speaks directly to hunters and bow hunters. Not corporate. Not salesy. Real.
 
 Post details:
@@ -28,14 +25,9 @@ Write a complete teleprompter script for this video. Format it like this:
 
 Use David's voice. Keep it concise. Write it to be read aloud — no bullet points, no headers inside sections except the ones above. Estimated read time: ${post.type === 'short' || post.type === 'reel' ? '30–60 seconds' : '60–120 seconds'}.`
 
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const res = await fetch('/api/ai', {
     method: 'POST',
-    headers: {
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       model: 'claude-haiku-4-5-20251001',
       max_tokens: 800,

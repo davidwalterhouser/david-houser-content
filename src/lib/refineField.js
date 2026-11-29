@@ -7,9 +7,6 @@ const FIELD_LABELS = {
 }
 
 export async function refineField({ post, field, currentValue, feedback }) {
-  const key = import.meta.env.VITE_ANTHROPIC_API_KEY
-  if (!key || key === 'your-api-key-here') throw new Error('NO_KEY')
-
   const prompt = `You are a content strategist for David Houser — 2× world record archer, founder of Beast Broadheads, competitive bowhunter and personal brand builder.
 
 Post title: "${post.title}"
@@ -24,14 +21,9 @@ David's feedback: "${feedback}"
 
 Rewrite the ${FIELD_LABELS[field]} incorporating his feedback. Keep it tailored to his brand — authentic, high-performance, hunting/archery world. Return ONLY the rewritten text with no extra labels, quotes, or explanation.`
 
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const res = await fetch('/api/ai', {
     method: 'POST',
-    headers: {
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       model: 'claude-haiku-4-5-20251001',
       max_tokens: 400,
