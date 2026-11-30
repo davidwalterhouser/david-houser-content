@@ -10,6 +10,7 @@ import GrowthDashboard from './components/growth/GrowthDashboard.jsx'
 import IdeaLog from './components/ideas/IdeaLog.jsx'
 import ViralWatch from './components/viral/ViralWatch.jsx'
 import TeamRoadmap from './components/roadmap/TeamRoadmap.jsx'
+import ContentAgent from './components/agent/ContentAgent.jsx'
 
 export default function App() {
   const [activeView, setActiveView] = useState('dashboard')
@@ -28,6 +29,7 @@ export default function App() {
           {activeView === 'ideas'      && <IdeaLog />}
           {activeView === 'viral'      && <ViralWatch />}
           {activeView === 'roadmap'    && <TeamRoadmap />}
+          {activeView === 'agent'     && <ContentAgent />}
         </ErrorBoundary>
       </main>
     </div>

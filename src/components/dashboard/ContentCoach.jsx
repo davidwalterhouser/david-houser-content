@@ -225,17 +225,9 @@ Answer David's questions using ALL of this context. Be specific, practical, and 
 }
 
 async function askCoach(messages, posts, ideas, current, goals, brandNotes) {
-  const key = import.meta.env.VITE_ANTHROPIC_API_KEY
-  if (!key || key === 'your-api-key-here') throw new Error('NO_KEY')
-
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const res = await fetch('/api/ai', {
     method: 'POST',
-    headers: {
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       model: 'claude-sonnet-4-6',
       max_tokens: 2000,
@@ -362,7 +354,7 @@ export default function ContentCoach() {
       )
       setMessages(prev => [...prev, { role: 'assistant', content: reply, applied: false }])
     } catch (e) {
-      setError(e.message === 'NO_KEY' ? 'Add your API key to use the coach' : e.message)
+      setError(e.message)
     } finally {
       setLoading(false)
     }
