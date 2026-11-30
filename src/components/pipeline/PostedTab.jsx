@@ -134,6 +134,7 @@ export default function PostedTab({ posts, onUpdateStats, onUpdatePost }) {
               isTop={post.id === topPost?.id && (post.stats?.views ?? 0) > 0}
               onUpdateStats={onUpdateStats}
               onUpdatePost={onUpdatePost}
+              allPostedPosts={posted}
             />
           ))}
         </div>

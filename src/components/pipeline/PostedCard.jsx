@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { ExternalLink, Crown, Flame, Gem, Zap, ChevronDown, ChevronUp, Save, CalendarDays, Pencil } from 'lucide-react'
+import { ExternalLink, Crown, Flame, Gem, Zap, ChevronDown, ChevronUp, Save, CalendarDays, Pencil, Brain, Loader2, BookOpen, CheckCheck } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
+import { analyzePostPerformance } from '../../lib/analyzePerformance.js'
+import { supabase } from '../../lib/supabase.js'
 
 const PLATFORM_COLORS = {
   instagram: '#ec4899', tiktok: '#06b6d4', youtube: '#ef4444',
@@ -80,17 +82,20 @@ function MilestoneBadges({ stats }) {
   )
 }
 
-export default function PostedCard({ post, isTop, onUpdateStats, onUpdatePost }) {
+export default function PostedCard({ post, isTop, onUpdateStats, onUpdatePost, allPostedPosts = [] }) {
   const platforms = post.platforms?.length > 0 ? post.platforms : []
   const multiPlatform = platforms.length > 1
 
   const [activePlatform, setActivePlatform] = useState(platforms[0] ?? null)
-  const [logging,  setLogging]  = useState(false)
-  const [draft,    setDraft]    = useState({})
-  const [urlEdit,  setUrlEdit]  = useState(false)
-  const [url,      setUrl]      = useState(post.post_url ?? '')
-  const [dateEdit, setDateEdit] = useState(false)
-  const [dateVal,  setDateVal]  = useState(post.posted_at ?? '')
+  const [logging,       setLogging]       = useState(false)
+  const [draft,         setDraft]         = useState({})
+  const [urlEdit,       setUrlEdit]       = useState(false)
+  const [url,           setUrl]           = useState(post.post_url ?? '')
+  const [dateEdit,      setDateEdit]      = useState(false)
+  const [dateVal,       setDateVal]       = useState(post.posted_at ?? '')
+  const [analyzing,     setAnalyzing]     = useState(false)
+  const [insight,       setInsight]       = useState(null)   // { analysis, knowledge }
+  const [ruleSaved,     setRuleSaved]     = useState(false)
 
   const color = PLATFORM_COLORS[post.platform] ?? PLATFORM_COLORS.multi
 
@@ -161,6 +166,34 @@ export default function PostedCard({ post, isTop, onUpdateStats, onUpdatePost })
   function switchPlatform(pl) {
     setActivePlatform(pl)
     setLogging(false)
+  }
+
+  async function sendToBrain() {
+    setAnalyzing(true)
+    setInsight(null)
+    try {
+      const result = await analyzePostPerformance({ post, allPostedPosts })
+      setInsight(result)
+    } catch (e) {
+      alert(e.message)
+    } finally {
+      setAnalyzing(false)
+    }
+  }
+
+  async function saveRule(parsed) {
+    if (!supabase) return
+    try {
+      await supabase.from('knowledge_entries').insert({
+        category: parsed.category ?? 'performance',
+        statement: parsed.example
+          ? `${parsed.statement} (e.g. ${parsed.example})`
+          : parsed.statement,
+      })
+      setRuleSaved(true)
+    } catch (e) {
+      alert(e.message)
+    }
   }
 
   return (
@@ -322,6 +355,57 @@ export default function PostedCard({ post, isTop, onUpdateStats, onUpdatePost })
             <button onClick={saveStats}
               className="w-full py-2 bg-flo hover:bg-flo/90 text-tac-950 text-xs font-bold rounded-xl transition-colors">
               Save{multiPlatform && activePlatform ? ` ${activePlatform} Stats` : ' Stats'}
+            </button>
+          </div>
+        )}
+
+        {/* Send to Brain */}
+        {hasStats && !analyzing && !insight && (
+          <button
+            onClick={sendToBrain}
+            className="flex items-center gap-1.5 text-xs text-tac-400 hover:text-flo transition-colors"
+          >
+            <Brain size={12} /> Send to Agent Brain
+          </button>
+        )}
+
+        {analyzing && (
+          <div className="flex items-center gap-1.5 text-xs text-tac-300">
+            <Loader2 size={12} className="animate-spin text-flo" /> Analyzing performance…
+          </div>
+        )}
+
+        {insight && (
+          <div className="bg-tac-750 border border-tac-600 rounded-xl p-3 space-y-2">
+            <p className="text-xs text-tac-100 leading-snug">{insight.analysis}</p>
+            {insight.knowledge && !ruleSaved && (() => {
+              let parsed = null
+              try { parsed = JSON.parse(insight.knowledge) } catch {}
+              if (!parsed?.statement) return null
+              return (
+                <div className="bg-flo/5 border border-flo/20 rounded-lg p-2.5 space-y-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <BookOpen size={10} className="text-flo" />
+                    <p className="text-[10px] font-semibold text-flo uppercase tracking-wide">Add to Agent Brain?</p>
+                  </div>
+                  <p className="text-xs text-tac-100">{parsed.statement}</p>
+                  {parsed.example && <p className="text-[10px] text-tac-400 italic">{parsed.example}</p>}
+                  <button
+                    onClick={() => saveRule(parsed)}
+                    className="px-3 py-1 bg-flo text-tac-950 text-xs font-bold rounded-lg"
+                  >
+                    Save Rule
+                  </button>
+                </div>
+              )
+            })()}
+            {ruleSaved && (
+              <p className="text-xs text-flo flex items-center gap-1">
+                <CheckCheck size={11} /> Rule saved to Agent Brain
+              </p>
+            )}
+            <button onClick={() => { setInsight(null); setRuleSaved(false) }} className="text-[10px] text-tac-500 hover:text-tac-300 transition-colors">
+              Dismiss
             </button>
           </div>
         )}
