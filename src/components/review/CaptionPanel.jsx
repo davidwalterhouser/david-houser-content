@@ -4,10 +4,10 @@ import { generateCaptions, refineCaptionWithFeedback } from '../../lib/generateC
 import { supabase } from '../../lib/supabase.js'
 
 const PLATFORM_COLORS = {
-  Instagram: 'text-pink-300 border-pink-700/40 bg-pink-950/20',
-  TikTok:    'text-cyan-300 border-cyan-700/40 bg-cyan-950/20',
-  YouTube:   'text-red-300 border-red-700/40 bg-red-950/20',
-  Facebook:  'text-blue-300 border-blue-700/40 bg-blue-950/20',
+  Instagram: 'text-pink-700 border-pink-300 bg-pink-50',
+  TikTok:    'text-cyan-800 border-cyan-300 bg-cyan-50',
+  YouTube:   'text-red-700 border-red-300 bg-red-50',
+  Facebook:  'text-blue-700 border-blue-300 bg-blue-50',
 }
 
 function KnowledgeCard({ raw, onApprove, onDismiss }) {

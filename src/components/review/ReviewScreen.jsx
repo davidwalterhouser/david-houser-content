@@ -22,11 +22,11 @@ function parseTime(str) {
 }
 
 const TAG_STYLES = {
-  hook:     'bg-tan/15 text-tan border-tan/30',
-  pacing:   'bg-blue-900/30 text-blue-300 border-blue-700/30',
-  captions: 'bg-violet-900/30 text-violet-300 border-violet-700/30',
-  broll:    'bg-emerald-900/30 text-emerald-300 border-emerald-700/30',
-  audio:    'bg-orange-900/30 text-orange-300 border-orange-700/30',
+  hook:     'bg-amber-100 text-amber-800 border-amber-300',
+  pacing:   'bg-blue-100 text-blue-800 border-blue-300',
+  captions: 'bg-violet-100 text-violet-800 border-violet-300',
+  broll:    'bg-emerald-100 text-emerald-800 border-emerald-300',
+  audio:    'bg-orange-100 text-orange-800 border-orange-300',
   other:    'bg-tac-700 text-tac-200 border-tac-600',
 }
 

@@ -5,29 +5,29 @@ import { refineField } from '../../lib/refineField.js'
 const EFFORT_STYLES = {
   Low:    'bg-flo/10 text-flo',
   Medium: 'bg-tan/10 text-tan',
-  High:   'bg-red-900/40 text-red-400',
+  High:   'bg-red-100 text-red-700',
 }
 
 const DEST_STYLES = {
-  'IG Reel':     'bg-pink-950/50 text-pink-300',
-  'IG Feed':     'bg-pink-950/50 text-pink-300',
-  'IG Carousel': 'bg-pink-950/50 text-pink-300',
-  'IG Stories':  'bg-pink-950/50 text-pink-300',
-  'TikTok':      'bg-cyan-950/50 text-cyan-300',
-  'YT Shorts':   'bg-red-950/50 text-red-300',
-  'YT':          'bg-red-950/50 text-red-300',
-  'FB':          'bg-blue-950/50 text-blue-300',
-  'FB Video':    'bg-blue-950/50 text-blue-300',
+  'IG Reel':     'bg-pink-100 text-pink-700',
+  'IG Feed':     'bg-pink-100 text-pink-700',
+  'IG Carousel': 'bg-pink-100 text-pink-700',
+  'IG Stories':  'bg-pink-100 text-pink-700',
+  'TikTok':      'bg-cyan-100 text-cyan-800',
+  'YT Shorts':   'bg-red-100 text-red-700',
+  'YT':          'bg-red-100 text-red-700',
+  'FB':          'bg-blue-100 text-blue-700',
+  'FB Video':    'bg-blue-100 text-blue-700',
 }
 
 const STATUS_OPTIONS = ['filming', 'editing', 'ready', 'posted']
 const STATUS_LABELS  = { filming: 'To Film', editing: 'Editing', ready: 'Ready', posted: 'Posted' }
 
 const STATUS_SELECT_STYLES = {
-  filming: 'text-tan    border-tan/40    bg-tan/10',
-  editing: 'text-blue-400 border-blue-700/40 bg-blue-900/20',
-  ready:   'text-flo    border-flo/40    bg-flo/10',
-  posted:  'text-tac-300 border-tac-600  bg-tac-700',
+  filming: 'text-amber-700 border-amber-400/60 bg-amber-50',
+  editing: 'text-blue-700  border-blue-400/60  bg-blue-50',
+  ready:   'text-flo       border-flo/40       bg-flo/10',
+  posted:  'text-tac-300   border-tac-500      bg-tac-700',
 }
 
 function RefineBtn({ field, refining, onOpen }) {

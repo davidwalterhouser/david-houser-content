@@ -10,27 +10,27 @@ const PLATFORM_COLORS = {
 }
 
 const DEST_STYLES = {
-  'IG Reel':     'bg-pink-950/50 text-pink-300',
-  'IG Feed':     'bg-pink-950/50 text-pink-300',
-  'IG Carousel': 'bg-pink-950/50 text-pink-300',
-  'IG Stories':  'bg-pink-950/50 text-pink-300',
-  'TikTok':      'bg-cyan-950/50 text-cyan-300',
-  'YT Shorts':   'bg-red-950/50 text-red-300',
-  'YT':          'bg-red-950/50 text-red-300',
-  'FB':          'bg-blue-950/50 text-blue-300',
-  'FB Video':    'bg-blue-950/50 text-blue-300',
+  'IG Reel':     'bg-pink-100 text-pink-700',
+  'IG Feed':     'bg-pink-100 text-pink-700',
+  'IG Carousel': 'bg-pink-100 text-pink-700',
+  'IG Stories':  'bg-pink-100 text-pink-700',
+  'TikTok':      'bg-cyan-100 text-cyan-800',
+  'YT Shorts':   'bg-red-100 text-red-700',
+  'YT':          'bg-red-100 text-red-700',
+  'FB':          'bg-blue-100 text-blue-700',
+  'FB Video':    'bg-blue-100 text-blue-700',
 }
 
 const DEST_ACTIVE = {
-  'IG Reel':     'bg-pink-900/70 text-pink-100 ring-1 ring-pink-500/60',
-  'IG Feed':     'bg-pink-900/70 text-pink-100 ring-1 ring-pink-500/60',
-  'IG Carousel': 'bg-pink-900/70 text-pink-100 ring-1 ring-pink-500/60',
-  'IG Stories':  'bg-pink-900/70 text-pink-100 ring-1 ring-pink-500/60',
-  'TikTok':      'bg-cyan-900/70 text-cyan-100 ring-1 ring-cyan-500/60',
-  'YT Shorts':   'bg-red-900/70 text-red-100 ring-1 ring-red-500/60',
-  'YT':          'bg-red-900/70 text-red-100 ring-1 ring-red-500/60',
-  'FB':          'bg-blue-900/70 text-blue-100 ring-1 ring-blue-500/60',
-  'FB Video':    'bg-blue-900/70 text-blue-100 ring-1 ring-blue-500/60',
+  'IG Reel':     'bg-pink-200 text-pink-800 ring-1 ring-pink-400/60',
+  'IG Feed':     'bg-pink-200 text-pink-800 ring-1 ring-pink-400/60',
+  'IG Carousel': 'bg-pink-200 text-pink-800 ring-1 ring-pink-400/60',
+  'IG Stories':  'bg-pink-200 text-pink-800 ring-1 ring-pink-400/60',
+  'TikTok':      'bg-cyan-200 text-cyan-900 ring-1 ring-cyan-400/60',
+  'YT Shorts':   'bg-red-200 text-red-800 ring-1 ring-red-400/60',
+  'YT':          'bg-red-200 text-red-800 ring-1 ring-red-400/60',
+  'FB':          'bg-blue-200 text-blue-800 ring-1 ring-blue-400/60',
+  'FB Video':    'bg-blue-200 text-blue-800 ring-1 ring-blue-400/60',
 }
 
 const STAT_FIELDS = [
