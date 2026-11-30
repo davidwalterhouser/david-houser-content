@@ -9,7 +9,7 @@ const STATUS_META = {
   posted:  { label: 'Posted',  dot: 'bg-tac-400',  border: 'border-tac-700', header: 'border-tac-700' },
 }
 
-export default function KanbanColumn({ status, posts, onStatusChange, onUpdate, onDelete, onOpenScript, compact }) {
+export default function KanbanColumn({ status, posts, onStatusChange, onUpdate, onDelete, onOpenScript, onReview, compact }) {
   const meta = STATUS_META[status]
   const [dragId,     setDragId]     = useState(null)
   const [dragOverId, setDragOverId] = useState(null)
@@ -101,6 +101,7 @@ export default function KanbanColumn({ status, posts, onStatusChange, onUpdate, 
                   onUpdate={onUpdate}
                   onDelete={onDelete}
                   onOpenScript={onOpenScript}
+                  onReview={onReview}
                 />
               </div>
             </div>

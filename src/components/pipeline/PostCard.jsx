@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Trash2, Zap, Target, Megaphone, Film, ImageIcon, CheckCircle2, Sparkles, Loader2, RotateCcw, ScrollText, Copy, Check } from 'lucide-react'
+import { ChevronDown, ChevronUp, Trash2, Zap, Target, Megaphone, Film, ImageIcon, CheckCircle2, Sparkles, Loader2, RotateCcw, ScrollText, Copy, Check, PlayCircle } from 'lucide-react'
 import { refineField } from '../../lib/refineField.js'
 
 const EFFORT_STYLES = {
@@ -65,7 +65,7 @@ function RefineInput({ field, refining, loading, setRefining, onSubmit }) {
   )
 }
 
-export default function PostCard({ post, onStatusChange, onUpdate, onDelete, onOpenScript }) {
+export default function PostCard({ post, onStatusChange, onUpdate, onDelete, onOpenScript, onReview }) {
   const [expanded,     setExpanded]     = useState(false)
   const [editing,      setEditing]      = useState(false)
   const [title,        setTitle]        = useState(post.title)
@@ -332,6 +332,16 @@ export default function PostCard({ post, onStatusChange, onUpdate, onDelete, onO
               <p className="text-xs text-tac-500 italic px-3 pb-2.5">No script yet</p>
             )}
           </div>
+
+          {/* Review button on editing/ready cards */}
+          {(post.status === 'editing' || post.status === 'ready') && onReview && (
+            <button
+              onClick={() => onReview(post.id)}
+              className="w-full flex items-center justify-center gap-2 py-2.5 bg-blue-900/40 hover:bg-blue-800/50 border border-blue-700/40 text-blue-300 text-sm font-semibold rounded-xl transition-colors"
+            >
+              <PlayCircle size={15} /> Review Edit
+            </button>
+          )}
 
           {/* Mark as Posted CTA on Ready cards */}
           {post.status === 'ready' && (

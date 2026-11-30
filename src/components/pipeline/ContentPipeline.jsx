@@ -16,7 +16,7 @@ const PILLARS = [
 
 const BLANK_POST = { title: '', platform: 'instagram', type: 'reel', month: 1, status: 'filming' }
 
-export default function ContentPipeline() {
+export default function ContentPipeline({ onReview }) {
   const { posts, loading, updateStatus, updatePost, addPost, deletePost, refresh } = usePosts()
 
   const [tab,         setTab]         = useState('board')
@@ -214,14 +214,14 @@ export default function ContentPipeline() {
           {/* Filming — wide primary column */}
           <div className="flex-[3] min-w-0">
             <KanbanColumn status="filming" posts={byStatus('filming')}
-              onStatusChange={updateStatus} onUpdate={updatePost} onDelete={deletePost} onOpenScript={openScript} />
+              onStatusChange={updateStatus} onUpdate={updatePost} onDelete={deletePost} onOpenScript={openScript} onReview={onReview} />
           </div>
           {/* Editing + Ready stacked */}
           <div className="flex-1 min-w-0 flex flex-col gap-4">
             <KanbanColumn status="editing" posts={byStatus('editing')} compact
-              onStatusChange={updateStatus} onUpdate={updatePost} onDelete={deletePost} onOpenScript={openScript} />
+              onStatusChange={updateStatus} onUpdate={updatePost} onDelete={deletePost} onOpenScript={openScript} onReview={onReview} />
             <KanbanColumn status="ready" posts={byStatus('ready')} compact
-              onStatusChange={updateStatus} onUpdate={updatePost} onDelete={deletePost} onOpenScript={openScript} />
+              onStatusChange={updateStatus} onUpdate={updatePost} onDelete={deletePost} onOpenScript={openScript} onReview={onReview} />
           </div>
         </div>
       )}
