@@ -11,16 +11,16 @@ const STATUSES  = ['raw', 'refined', 'used']
 
 const STATUS_STYLES = {
   raw:     'bg-tan/10 text-tan',
-  refined: 'bg-blue-900/30 text-blue-400',
+  refined: 'bg-blue-100 text-blue-700',
   used:    'bg-flo/10 text-flo',
 }
 
 const PLATFORM_STYLES = {
-  instagram: 'bg-pink-950/50 text-pink-300',
-  tiktok:    'bg-cyan-950/50 text-cyan-300',
-  youtube:   'bg-red-950/50 text-red-300',
-  facebook:  'bg-blue-950/50 text-blue-300',
-  multi:     'bg-tac-700 text-tac-100',
+  instagram: 'bg-pink-100 text-pink-700',
+  tiktok:    'bg-cyan-100 text-cyan-700',
+  youtube:   'bg-red-100 text-red-700',
+  facebook:  'bg-blue-100 text-blue-700',
+  multi:     'bg-tac-650 text-tac-100',
 }
 
 export default function IdeaLog() {

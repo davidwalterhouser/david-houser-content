@@ -3,21 +3,21 @@ import { X, Sparkles, Zap, Film, Megaphone, Target, Globe, Plus, AlertCircle, Lo
 import { polishIdea } from '../../lib/polishIdea.js'
 
 const DEST_STYLES = {
-  'IG Reel':     'bg-pink-950/50 text-pink-300',
-  'IG Feed':     'bg-pink-950/50 text-pink-300',
-  'IG Carousel': 'bg-pink-950/50 text-pink-300',
-  'IG Stories':  'bg-pink-950/50 text-pink-300',
-  'TikTok':      'bg-cyan-950/50 text-cyan-300',
-  'YT Shorts':   'bg-red-950/50 text-red-300',
-  'YT':          'bg-red-950/50 text-red-300',
-  'FB':          'bg-blue-950/50 text-blue-300',
-  'FB Video':    'bg-blue-950/50 text-blue-300',
+  'IG Reel':     'bg-pink-100 text-pink-700',
+  'IG Feed':     'bg-pink-100 text-pink-700',
+  'IG Carousel': 'bg-pink-100 text-pink-700',
+  'IG Stories':  'bg-pink-100 text-pink-700',
+  'TikTok':      'bg-cyan-100 text-cyan-700',
+  'YT Shorts':   'bg-red-100 text-red-700',
+  'YT':          'bg-red-100 text-red-700',
+  'FB':          'bg-blue-100 text-blue-700',
+  'FB Video':    'bg-blue-100 text-blue-700',
 }
 
 const EFFORT_STYLES = {
   Low:    'bg-flo/10 text-flo border-flo/20',
   Medium: 'bg-tan/10 text-tan border-tan/20',
-  High:   'bg-red-900/40 text-red-400 border-red-700/30',
+  High:   'bg-red-100 text-red-700 border-red-300',
 }
 
 const PILLARS = [
@@ -207,7 +207,7 @@ export default function PolishModal({ idea, onClose, onAddToPipeline }) {
 
               {/* Viral note */}
               {draft.viral_note && (
-                <Field label="Viral note" icon={Target} color="bg-red-950/30 border border-red-800/20 text-red-400">
+                <Field label="Viral note" icon={Target} color="bg-red-50 border border-red-200 text-red-700">
                   <textarea value={draft.viral_note} onChange={e => update('viral_note', e.target.value)}
                     rows={2} className="w-full text-xs text-tac-100 bg-transparent outline-none resize-none leading-relaxed" />
                 </Field>
@@ -215,7 +215,7 @@ export default function PolishModal({ idea, onClose, onAddToPipeline }) {
 
               {/* Platform note */}
               {draft.platform_note && (
-                <Field label="Platform strategy" icon={Globe} color="bg-blue-950/30 border border-blue-800/20 text-blue-400">
+                <Field label="Platform strategy" icon={Globe} color="bg-blue-50 border border-blue-200 text-blue-700">
                   <textarea value={draft.platform_note} onChange={e => update('platform_note', e.target.value)}
                     rows={2} className="w-full text-xs text-tac-100 bg-transparent outline-none resize-none leading-relaxed" />
                 </Field>
@@ -232,7 +232,7 @@ export default function PolishModal({ idea, onClose, onAddToPipeline }) {
               <option value={2}>Month 2</option>
             </select>
             <button onClick={handleAdd}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-flo hover:bg-flo/90 text-tac-950 text-sm font-bold rounded-xl transition-colors">
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-flo hover:bg-flo/90 text-white text-sm font-bold rounded-xl transition-colors">
               <Plus size={15} /> Add to Content Studio
             </button>
             <button onClick={generate} className="btn-tac text-xs px-3 py-2.5">
