@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
-import { ArrowLeft, Flag, CheckCircle2, XCircle, Trash2, CheckCheck, Clock, FolderOpen, Video, Loader2, MessageSquare, Sparkles } from 'lucide-react'
+import { ArrowLeft, Flag, CheckCircle2, XCircle, Trash2, CheckCheck, Clock, FolderOpen, Video, Loader2, MessageSquare, Sparkles, Bot, AlertCircle, StopCircle } from 'lucide-react'
 import { supabase } from '../../lib/supabase.js'
 import { useReviewNotes } from '../../hooks/useReviewNotes.js'
 import { usePosts } from '../../hooks/usePosts.js'
+import { useAgentJobs } from '../../hooks/useAgentJobs.js'
 import CaptionPanel from './CaptionPanel.jsx'
 
 // ── Helpers ───────────────────────────────────────────────
@@ -120,6 +121,64 @@ function NoteCard({ note, onResolve, onDelete, onSeek }) {
   )
 }
 
+// ── Agent status card ─────────────────────────────────────
+
+const STATUS_CONFIG = {
+  queued:    { label: 'Queued',    color: 'bg-tan/10 text-tan border-tan/25',     dot: 'bg-tan'     },
+  running:   { label: 'Running',   color: 'bg-blue-100 text-blue-700 border-blue-300', dot: 'bg-blue-500 animate-pulse' },
+  done:      { label: 'Done',      color: 'bg-flo/10 text-flo border-flo/25',     dot: 'bg-flo'     },
+  failed:    { label: 'Failed',    color: 'bg-red-100 text-red-700 border-red-300', dot: 'bg-red-500' },
+  cancelled: { label: 'Cancelled', color: 'bg-tac-700 text-tac-300 border-tac-600', dot: 'bg-tac-400' },
+}
+
+function AgentStatusCard({ job, onCancel }) {
+  const cfg = STATUS_CONFIG[job.status] ?? STATUS_CONFIG.queued
+  return (
+    <div className="bg-tac-800 border border-tac-700 rounded-xl overflow-hidden">
+      <div className="flex items-center gap-2 px-3 py-2.5 border-b border-tac-700">
+        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${cfg.dot}`} />
+        <span className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full border ${cfg.color}`}>
+          {cfg.label}
+        </span>
+        <span className="ml-auto text-[10px] text-tac-500">
+          {new Date(job.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+        </span>
+      </div>
+
+      {job.progress && (
+        <div className="px-3 py-2.5 border-b border-tac-700">
+          <p className="text-xs text-tac-200 leading-snug">{job.progress}</p>
+        </div>
+      )}
+
+      {job.result && (
+        <div className="px-3 py-2.5 border-b border-tac-700">
+          <p className="text-[10px] font-semibold text-flo mb-1 uppercase tracking-wide">Result</p>
+          <p className="text-xs text-tac-100 leading-snug whitespace-pre-wrap">{job.result}</p>
+        </div>
+      )}
+
+      {job.error && (
+        <div className="px-3 py-2.5 border-b border-tac-700 bg-red-50">
+          <div className="flex items-center gap-1.5 mb-1">
+            <AlertCircle size={11} className="text-red-600" />
+            <p className="text-[10px] font-semibold text-red-700 uppercase tracking-wide">Error</p>
+          </div>
+          <p className="text-xs text-red-700 leading-snug">{job.error}</p>
+        </div>
+      )}
+
+      {job.status === 'running' || job.status === 'queued' ? (
+        <div className="px-3 py-2.5">
+          <button onClick={onCancel} className="flex items-center gap-1 text-[10px] text-red-500 hover:text-red-700 transition-colors">
+            <StopCircle size={11} /> Cancel
+          </button>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 // ── Main component ────────────────────────────────────────
 
 export default function ReviewScreen({ postId, onBack }) {
@@ -141,11 +200,13 @@ export default function ReviewScreen({ postId, onBack }) {
   const [footageUrl,   setFootageUrl]   = useState(post?.footage_url ?? '')
   const [videoUrl,     setVideoUrl]     = useState(post?.video_url   ?? '')
   const [savingUrls,   setSavingUrls]   = useState(false)
-  const [rightTab,     setRightTab]     = useState('notes') // 'notes' | 'captions'
+  const [rightTab,     setRightTab]     = useState('notes') // 'notes' | 'captions' | 'agent'
+  const [sendingAgent, setSendingAgent] = useState(false)
 
   const videoRef = useRef(null)
 
   const { notes, addNote, resolveNote, deleteNote } = useReviewNotes(editId)
+  const { job: agentJob, sendToAgent, cancelJob } = useAgentJobs(postId)
 
   // Find or create edit record for this post
   useEffect(() => {
@@ -238,6 +299,22 @@ export default function ReviewScreen({ postId, onBack }) {
       if (newEdit) { setEditId(newEdit.id); setEditRound(newEdit.round) }
     }
     setRequesting(false)
+  }
+
+  async function handleSendToAgent() {
+    const openNotes = notes.filter(n => !n.resolved)
+    if (!openNotes.length) {
+      alert('Add at least one open review note before sending to the agent.')
+      return
+    }
+    setSendingAgent(true)
+    await sendToAgent({
+      postTitle: post.title,
+      notes:     openNotes.map(n => ({ tag: n.tag, note: n.note, timecode_s: n.timecode_s })),
+      editId,
+    })
+    setRightTab('agent')
+    setSendingAgent(false)
   }
 
   if (!post) return null
@@ -353,6 +430,17 @@ export default function ReviewScreen({ postId, onBack }) {
             >
               <Sparkles size={12} /> Captions
             </button>
+            <button
+              onClick={() => setRightTab('agent')}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold transition-colors relative ${
+                rightTab === 'agent' ? 'text-flo border-b-2 border-flo' : 'text-tac-400 hover:text-tac-100'
+              }`}
+            >
+              <Bot size={12} /> Agent
+              {agentJob?.status === 'running' && (
+                <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-flo animate-pulse" />
+              )}
+            </button>
           </div>
 
           {/* Notes panel */}
@@ -386,6 +474,54 @@ export default function ReviewScreen({ postId, onBack }) {
           {rightTab === 'captions' && (
             <div className="flex-1 overflow-y-auto px-4 py-4 scrollbar-thin">
               <CaptionPanel post={post} />
+            </div>
+          )}
+
+          {/* Agent panel */}
+          {rightTab === 'agent' && (
+            <div className="flex-1 overflow-y-auto px-4 py-4 scrollbar-thin space-y-4">
+              <div>
+                <p className="text-xs font-semibold text-stone-100 mb-0.5">Descript Agent</p>
+                <p className="text-xs text-tac-400 leading-snug">
+                  Sends your open review notes to the local agent running on your machine.
+                  The agent will open Descript, navigate to the project, and implement each note.
+                </p>
+              </div>
+
+              {/* Status card */}
+              {agentJob ? (
+                <AgentStatusCard job={agentJob} onCancel={cancelJob} />
+              ) : (
+                <div className="bg-tac-800 border border-tac-700 rounded-xl p-4 text-center space-y-3">
+                  <Bot size={28} className="text-tac-500 mx-auto" />
+                  <p className="text-xs text-tac-400">No agent job yet for this post.</p>
+                </div>
+              )}
+
+              {/* Send button */}
+              {(!agentJob || agentJob.status === 'done' || agentJob.status === 'failed' || agentJob.status === 'cancelled') && (
+                <button
+                  onClick={handleSendToAgent}
+                  disabled={sendingAgent || !openNotes.length}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 bg-flo hover:bg-flo/90 disabled:opacity-40 text-white text-xs font-bold rounded-xl transition-colors"
+                >
+                  {sendingAgent
+                    ? <><Loader2 size={13} className="animate-spin" /> Queuing…</>
+                    : <><Bot size={13} /> {agentJob ? 'Send Again' : 'Send to Descript Agent'}</>
+                  }
+                </button>
+              )}
+
+              {!openNotes.length && (
+                <p className="text-[10px] text-tac-500 text-center">Add open review notes first.</p>
+              )}
+
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1">
+                <p className="text-xs font-semibold text-amber-800">Make sure the agent is running</p>
+                <p className="text-[11px] text-amber-700 leading-snug">
+                  In a terminal: <code className="bg-amber-100 px-1 rounded font-mono">cd agent && npm start</code>
+                </p>
+              </div>
             </div>
           )}
 
