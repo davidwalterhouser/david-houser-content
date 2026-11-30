@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
-import { ArrowLeft, Flag, CheckCircle2, XCircle, Trash2, CheckCheck, Clock, FolderOpen, Video, Loader2 } from 'lucide-react'
+import { ArrowLeft, Flag, CheckCircle2, XCircle, Trash2, CheckCheck, Clock, FolderOpen, Video, Loader2, MessageSquare, Sparkles } from 'lucide-react'
 import { supabase } from '../../lib/supabase.js'
 import { useReviewNotes } from '../../hooks/useReviewNotes.js'
 import { usePosts } from '../../hooks/usePosts.js'
+import CaptionPanel from './CaptionPanel.jsx'
 
 // ── Helpers ───────────────────────────────────────────────
 
@@ -140,6 +141,7 @@ export default function ReviewScreen({ postId, onBack }) {
   const [footageUrl,   setFootageUrl]   = useState(post?.footage_url ?? '')
   const [videoUrl,     setVideoUrl]     = useState(post?.video_url   ?? '')
   const [savingUrls,   setSavingUrls]   = useState(false)
+  const [rightTab,     setRightTab]     = useState('notes') // 'notes' | 'captions'
 
   const videoRef = useRef(null)
 
@@ -327,10 +329,34 @@ export default function ReviewScreen({ postId, onBack }) {
           )}
         </div>
 
-        {/* Right — notes */}
+        {/* Right — notes / captions */}
         <div className="w-80 shrink-0 border-l border-tac-700 flex flex-col bg-tac-900">
 
-          {/* Notes list */}
+          {/* Tab switcher */}
+          <div className="flex border-b border-tac-700 shrink-0">
+            <button
+              onClick={() => setRightTab('notes')}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold transition-colors ${
+                rightTab === 'notes' ? 'text-flo border-b-2 border-flo' : 'text-tac-400 hover:text-tac-100'
+              }`}
+            >
+              <MessageSquare size={12} /> Notes
+              {openNotes.length > 0 && (
+                <span className="bg-tan/20 text-tan text-[10px] px-1.5 py-0.5 rounded-full font-bold">{openNotes.length}</span>
+              )}
+            </button>
+            <button
+              onClick={() => setRightTab('captions')}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold transition-colors ${
+                rightTab === 'captions' ? 'text-flo border-b-2 border-flo' : 'text-tac-400 hover:text-tac-100'
+              }`}
+            >
+              <Sparkles size={12} /> Captions
+            </button>
+          </div>
+
+          {/* Notes panel */}
+          {rightTab === 'notes' && (
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2 scrollbar-thin">
             <p className="text-xs font-semibold text-tac-400 uppercase tracking-wide mb-3">
               Review Notes
@@ -354,9 +380,17 @@ export default function ReviewScreen({ postId, onBack }) {
               </>
             )}
           </div>
+          )}
 
-          {/* Add note form */}
-          <div className="border-t border-tac-700 p-4 space-y-3 shrink-0">
+          {/* Captions panel */}
+          {rightTab === 'captions' && (
+            <div className="flex-1 overflow-y-auto px-4 py-4 scrollbar-thin">
+              <CaptionPanel post={post} />
+            </div>
+          )}
+
+          {/* Add note form — notes tab only */}
+          {rightTab === 'notes' && <div className="border-t border-tac-700 p-4 space-y-3 shrink-0">
             <div className="flex items-center gap-2">
               <select
                 value={noteTag}
@@ -400,7 +434,7 @@ export default function ReviewScreen({ postId, onBack }) {
               {savingNote ? <Loader2 size={12} className="animate-spin" /> : <Flag size={12} />}
               Add Note
             </button>
-          </div>
+          </div>}
         </div>
       </div>
     </div>
