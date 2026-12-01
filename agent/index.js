@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { createClient } from '@supabase/supabase-js'
 import { runDescriptAgent } from './computer-use.js'
+import { runVideoAnalysis } from './video-analysis.js'
 
 const POLL_MS = Number(process.env.POLL_INTERVAL_MS ?? 3000)
 
@@ -43,7 +44,29 @@ async function pickUpJob() {
   await setStatus(job.id, 'running', { progress: 'Starting…' })
 
   try {
-    if (job.type === 'descript_edit') {
+    if (job.type === 'video_analysis') {
+      const instr = job.instructions ?? {}
+      await runVideoAnalysis({
+        videoId:     instr.video_id,
+        videoTitle:  instr.video_title   ?? 'Unknown video',
+        channelName: instr.channel_name  ?? 'Unknown channel',
+        videoUrl:    instr.video_url,
+        viewCount:   instr.view_count    ?? 0,
+        supabase,
+        onProgress: async (text) => {
+          console.log(`[agent] progress: ${text}`)
+          await setProgress(job.id, text)
+        },
+        onDone: async (text) => {
+          console.log(`[agent] done`)
+          await setStatus(job.id, 'done', { result: text, progress: 'Complete — insight saved to Agent Brain' })
+        },
+        onError: async (text) => {
+          console.error(`[agent] error: ${text}`)
+          await setStatus(job.id, 'failed', { error: text })
+        },
+      })
+    } else if (job.type === 'descript_edit') {
       const instr = job.instructions ?? {}
       const postTitle = instr.post_title ?? job.posts?.title ?? 'Unknown project'
       const notes     = instr.notes ?? []

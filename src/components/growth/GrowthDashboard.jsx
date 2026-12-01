@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { TrendingUp, TrendingDown, RefreshCw, Check } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { TrendingUp, TrendingDown, RefreshCw, Check, Youtube, Eye, ThumbsUp, MessageCircle } from 'lucide-react'
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis,
   CartesianGrid, Tooltip, Legend,
 } from 'recharts'
 import { useGrowth } from '../../hooks/useGrowth.js'
+import { fetchChannelStats, fetchMyVideos, fmt as ytFmt } from '../../lib/youtube.js'
 import { differenceInDays, parseISO } from 'date-fns'
 
 const PLATFORMS = ['instagram', 'tiktok', 'youtube', 'facebook']
@@ -35,6 +36,86 @@ function CustomTooltip({ active, payload, label }) {
           <span className="ml-auto font-semibold text-stone-100">{fmt(p.value)}</span>
         </div>
       ))}
+    </div>
+  )
+}
+
+function YouTubePanel() {
+  const [channel, setChannel] = useState(null)
+  const [videos,  setVideos]  = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error,   setError]   = useState(null)
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const [ch, vids] = await Promise.all([fetchChannelStats(), fetchMyVideos(5)])
+        setChannel(ch)
+        setVideos(vids)
+      } catch (e) {
+        setError(e.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+    load()
+  }, [])
+
+  if (loading) return (
+    <div className="bg-tac-800 border border-tac-700 rounded-2xl p-5 mb-6 animate-pulse h-32" />
+  )
+
+  if (error) return (
+    <div className="bg-red-50 border border-red-200 rounded-2xl p-4 mb-6 text-xs text-red-700">
+      YouTube: {error} — add <code className="bg-red-100 px-1 rounded">YOUTUBE_API_KEY</code> and <code className="bg-red-100 px-1 rounded">YOUTUBE_CHANNEL_ID</code> to Vercel env vars.
+    </div>
+  )
+
+  if (!channel) return null
+
+  const stats = channel.statistics ?? {}
+  const topVideo = [...videos].sort((a, b) => Number(b.statistics?.viewCount ?? 0) - Number(a.statistics?.viewCount ?? 0))[0]
+
+  return (
+    <div className="bg-tac-800 border border-tac-700 rounded-2xl p-5 mb-6">
+      <div className="flex items-center gap-2 mb-4">
+        <Youtube size={15} className="text-red-500" />
+        <h2 className="text-sm font-semibold text-stone-100">YouTube Channel</h2>
+        <span className="ml-auto text-xs text-tac-400">{channel.snippet?.title}</span>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3 mb-4">
+        <div>
+          <p className="text-xs text-tac-400 mb-0.5">Subscribers</p>
+          <p className="text-xl font-bold text-stone-100">{ytFmt(stats.subscriberCount)}</p>
+        </div>
+        <div>
+          <p className="text-xs text-tac-400 mb-0.5">Total views</p>
+          <p className="text-xl font-bold text-stone-100">{ytFmt(stats.viewCount)}</p>
+        </div>
+        <div>
+          <p className="text-xs text-tac-400 mb-0.5">Videos</p>
+          <p className="text-xl font-bold text-stone-100">{ytFmt(stats.videoCount)}</p>
+        </div>
+      </div>
+
+      {videos.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-tac-400 uppercase tracking-wide">Recent videos</p>
+          {videos.slice(0, 5).map(v => (
+            <div key={v.id} className="flex items-center gap-3 py-2 border-t border-tac-700">
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-stone-100 truncate">{v.snippet?.title}</p>
+              </div>
+              <div className="flex items-center gap-3 shrink-0 text-xs text-tac-400">
+                <span className="flex items-center gap-1"><Eye size={10} />{ytFmt(v.statistics?.viewCount)}</span>
+                <span className="flex items-center gap-1"><ThumbsUp size={10} />{ytFmt(v.statistics?.likeCount)}</span>
+                <span className="flex items-center gap-1"><MessageCircle size={10} />{ytFmt(v.statistics?.commentCount)}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -79,6 +160,8 @@ export default function GrowthDashboard() {
           <RefreshCw size={16} />
         </button>
       </div>
+
+      <YouTubePanel />
 
       {loading ? (
         <div className="flex items-center justify-center h-64 text-tac-200">Loading growth data…</div>
