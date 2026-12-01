@@ -65,17 +65,9 @@ YOUR RULES:
 }
 
 async function callScriptChat(messages, post, brandNotes) {
-  const key = import.meta.env.VITE_ANTHROPIC_API_KEY
-  if (!key || key === 'your-api-key-here') throw new Error('NO_KEY')
-
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const res = await fetch('/api/ai', {
     method: 'POST',
-    headers: {
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
       model: 'claude-sonnet-4-6',
       max_tokens: 1500,
@@ -221,7 +213,7 @@ export default function ScriptView({ initialPostId }) {
       setMessages(updated)
       saveChat(selectedId, updated)
     } catch (e) {
-      setError(e.message === 'NO_KEY' ? 'Add your API key to .env.local' : e.message)
+      setError(e.message)
       setMessages([])
     } finally {
       setLoading(false)
@@ -248,7 +240,7 @@ export default function ScriptView({ initialPostId }) {
       setMessages(updated)
       saveChat(selectedId, updated)
     } catch (e) {
-      setError(e.message === 'NO_KEY' ? 'Add your API key to .env.local' : e.message)
+      setError(e.message)
     } finally {
       setLoading(false)
     }

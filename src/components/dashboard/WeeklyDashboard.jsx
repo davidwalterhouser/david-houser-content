@@ -6,15 +6,15 @@ import ContentCoach from './ContentCoach.jsx'
 import BrandNotes from './BrandNotes.jsx'
 
 const DEST_STYLES = {
-  'IG Reel':     'bg-pink-950/50 text-pink-300',
-  'IG Feed':     'bg-pink-950/50 text-pink-300',
-  'IG Carousel': 'bg-pink-950/50 text-pink-300',
-  'IG Stories':  'bg-pink-950/50 text-pink-300',
-  'TikTok':      'bg-cyan-950/50 text-cyan-300',
-  'YT Shorts':   'bg-red-950/50 text-red-300',
-  'YT':          'bg-red-950/50 text-red-300',
-  'FB':          'bg-blue-950/50 text-blue-300',
-  'FB Video':    'bg-blue-950/50 text-blue-300',
+  'IG Reel':     'bg-pink-100 text-pink-700',
+  'IG Feed':     'bg-pink-100 text-pink-700',
+  'IG Carousel': 'bg-pink-100 text-pink-700',
+  'IG Stories':  'bg-pink-100 text-pink-700',
+  'TikTok':      'bg-cyan-100 text-cyan-700',
+  'YT Shorts':   'bg-red-100 text-red-700',
+  'YT':          'bg-red-100 text-red-700',
+  'FB':          'bg-blue-100 text-blue-700',
+  'FB Video':    'bg-blue-100 text-blue-700',
 }
 
 function fmt(n) {
@@ -63,7 +63,7 @@ function PostRow({ post, accent }) {
             <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
               post.effort === 'Low'    ? 'bg-flo/10 text-flo' :
               post.effort === 'Medium' ? 'bg-tan/10 text-tan' :
-                                        'bg-red-900/40 text-red-400'
+                                        'bg-red-100 text-red-700'
             }`}>{post.effort}</span>
           )}
           {post.pillar && <span className="text-xs text-tac-200">{post.pillar}</span>}

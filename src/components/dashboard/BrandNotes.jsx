@@ -6,10 +6,10 @@ import { formatDistanceToNow } from 'date-fns'
 
 const CATEGORIES = [
   { value: 'working',  label: "What's Working",     color: 'bg-flo/10 text-flo border-flo/20' },
-  { value: 'not_working', label: "Not Working",      color: 'bg-red-900/30 text-red-400 border-red-700/30' },
+  { value: 'not_working', label: "Not Working",      color: 'bg-red-100 text-red-700 border-red-200' },
   { value: 'hook',     label: 'Hook Feedback',       color: 'bg-tan/10 text-tan border-tan/20' },
-  { value: 'caption',  label: 'Caption Feedback',    color: 'bg-violet-900/30 text-violet-400 border-violet-700/30' },
-  { value: 'filming',  label: 'Filming Notes',       color: 'bg-sky-900/30 text-sky-400 border-sky-700/30' },
+  { value: 'caption',  label: 'Caption Feedback',    color: 'bg-violet-100 text-violet-700 border-violet-200' },
+  { value: 'filming',  label: 'Filming Notes',       color: 'bg-sky-100 text-sky-700 border-sky-200' },
   { value: 'general',  label: 'General',             color: 'bg-tac-700 text-tac-300 border-tac-600' },
 ]
 
